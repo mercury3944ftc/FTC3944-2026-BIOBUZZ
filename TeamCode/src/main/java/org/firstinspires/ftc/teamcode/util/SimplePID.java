@@ -1,0 +1,24 @@
+package org.firstinspires.ftc.teamcode.util;
+
+@SuppressWarnings("unused")
+public class SimplePID {
+    private final double kP;
+    private final double kI;
+    private final double kD;
+    private double integralSum = 0;
+    private double lastError = 0;
+
+    public SimplePID(double kP, double kI, double kD) {
+        this.kP = kP;
+        this.kI = kI;
+        this.kD = kD;
+    }
+
+    public double calculate(double target, double current) {
+        double error = target - current;
+        integralSum += error;
+        double derivative = error - lastError;
+        lastError = error;
+        return kP * error + kI * integralSum + kD * derivative;
+    }
+}
