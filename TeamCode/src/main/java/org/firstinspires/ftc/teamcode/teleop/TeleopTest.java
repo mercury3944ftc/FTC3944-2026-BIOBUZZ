@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -10,8 +11,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.subsystems.DriveTrain;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeFeeder;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
-import org.firstinspires.ftc.teamcode.subsystems.ReverseRamp;
+import org.firstinspires.ftc.teamcode.subsystems.GateFeeder;
 
+// import org.firstinspires.ftc.teamcode.subsystems.ReverseRamp;
 
 @SuppressWarnings("unused")
 @TeleOp(name = "TeleopTest")
@@ -24,16 +26,19 @@ public class TeleopTest extends LinearOpMode {
         double distanceToGoal = 0;
 
         // Initialize the DC motors for each wheel
-        DcMotor leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        DcMotor leftFront  = hardwareMap.get(DcMotor.class, "leftFront");
         DcMotor rightFront = hardwareMap.get(DcMotor.class, "rightFront");
-        DcMotor leftRear = hardwareMap.get(DcMotor.class, "leftRear");
-        DcMotor rightRear = hardwareMap.get(DcMotor.class, "rightRear");
-        DcMotor intake1 = hardwareMap.get(DcMotor.class, "intake1");
-        DcMotor feeder1 = hardwareMap.get(DcMotor.class, "feeder1");
+        DcMotor leftRear   = hardwareMap.get(DcMotor.class, "leftRear");
+        DcMotor rightRear  = hardwareMap.get(DcMotor.class, "rightRear");
+        DcMotor intake1    = hardwareMap.get(DcMotor.class, "intake1");
+        DcMotor feeder1    = hardwareMap.get(DcMotor.class, "feeder1");
         DcMotorEx shooter1 = hardwareMap.get(DcMotorEx.class, "shooter1");
 
-        // Initialize the reverse ramp servo
-        Servo servo1 = hardwareMap.get(Servo.class, "servo1");
+        // Initialize the Gate Feeder servo
+        Servo gateServo = hardwareMap.get(Servo.class, "gateFeeder");
+
+        // OLD REVERSE RAMP SERVO - DISABLED
+        // Servo servo1 = hardwareMap.get(Servo.class, "servo1");
 
         // Reverse right side and arm motors
         leftRear.setDirection(DcMotor.Direction.REVERSE);
@@ -56,7 +61,7 @@ public class TeleopTest extends LinearOpMode {
         intake1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         feeder1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        // Tell wheel and climber motors to resist external force
+        // Tell wheel and mechanism motors to resist external force
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -65,14 +70,20 @@ public class TeleopTest extends LinearOpMode {
         feeder1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         shooter1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // Initialize subsystems
         Shooter shooter = new Shooter(shooter1);
         IntakeFeeder intakeFeeder = new IntakeFeeder(intake1, feeder1);
         DriveTrain driveTrain = new DriveTrain(leftFront, rightFront, leftRear, rightRear);
-        ReverseRamp servoRamp = new ReverseRamp(servo1);
 
-        // servo ramp toggle variables
-        boolean rampDown = false;
-        boolean lastA = false;
+        // Initialize Gate Feeder subsystem
+        GateFeeder gateFeeder = new GateFeeder(gateServo);
+
+        // OLD REVERSE RAMP SUBSYSTEM - DISABLED
+        // ReverseRamp servoRamp = new ReverseRamp(servo1);
+
+        // OLD REVERSE RAMP TOGGLE VARIABLES - DISABLED
+        // boolean rampDown = false;
+        // boolean lastA = false;
 
         // Wait for driver to press play
         waitForStart();
@@ -80,9 +91,15 @@ public class TeleopTest extends LinearOpMode {
         if (isStopRequested()) return;
 
         while (!isStopRequested() && opModeIsActive()) {
-            // Send power to drive motors
-            driveTrain.drive(-gamepad1.left_stick_x, -gamepad1.left_stick_y, -gamepad1.right_stick_x);
 
+            // Drivetrain controls
+            driveTrain.drive(
+                    -gamepad1.left_stick_x,
+                    -gamepad1.left_stick_y,
+                    -gamepad1.right_stick_x
+            );
+
+            // Intake and feeder controls
             if (gamepad1.right_trigger_pressed) {
                 intakeFeeder.runIntake1();
             } else if (gamepad1.right_bumper) {
@@ -90,20 +107,14 @@ public class TeleopTest extends LinearOpMode {
                 intakeFeeder.runIntake1();
             } else if (gamepad1.b) {
                 intakeFeeder.reverse();
-            }
-            else {
+            } else {
                 intakeFeeder.stopFeeder();
                 intakeFeeder.stopIntake1();
             }
-            /*
-            if (gamepad1.y) {
-                servoRamp.raise();
-            }
 
-            if (gamepad1.a) {
-                servoRamp.lower();
-            }
-            */
+            /*
+            // OLD REVERSE RAMP CONTROLS - DISABLED
+
             if (gamepad1.a && !lastA) {
                 rampDown = !rampDown;
 
@@ -115,25 +126,42 @@ public class TeleopTest extends LinearOpMode {
             }
 
             lastA = gamepad1.a;
+            */
+
+            // Shooter controls
             if (gamepad1.left_trigger_pressed) {
                 shooter.shoot(1980);
             }
 
             if (gamepad1.left_bumper) {
                 shooter.stopShooting();
+                gateFeeder.close();
             }
+            if (shooter.isAtSpeed())
+                gateFeeder.open();
+
+            // Telemetry
             telemetry.addLine("****** FTC ROBOTICS 3944 DRIVING SYSTEM *****\n");
+
             telemetry.addData("leftFront", leftFront.getCurrentPosition());
             telemetry.addData("leftRear", leftRear.getCurrentPosition());
             telemetry.addData("rightFront", rightFront.getCurrentPosition());
             telemetry.addData("rightRear", rightRear.getCurrentPosition());
+
             telemetry.addData("Intake1", intake1.getCurrentPosition());
             telemetry.addData("Feeder", feeder1.getCurrentPosition());
+
             telemetry.addData("Shooter Left", shooter1.getCurrentPosition());
             telemetry.addData("Shooter Left RPM", shooter.getRPM());
             telemetry.addData("Shooter Coeff", shooter.getCoeff());
+
             telemetry.addData("Distance To Goal", distanceToGoal);
-            telemetry.addData("Ramp POS", servo1.getPosition());
+
+            // Gate Feeder telemetry
+            telemetry.addData("Gate Position", gateServo.getPosition());
+
+            // OLD REVERSE RAMP TELEMETRY - DISABLED
+            // telemetry.addData("Ramp POS", servo1.getPosition());
 
             telemetry.update();
         }
@@ -152,6 +180,7 @@ public class TeleopTest extends LinearOpMode {
         return Math.sqrt((dx * dx) + (dz * dz));
     }
 
-    public static final double UP = 350;
-    public static final double DOWN = -50;
+    // OLD REVERSE RAMP POSITIONS - DISABLED
+    // public static final double UP = 350;
+    // public static final double DOWN = -50;
 }

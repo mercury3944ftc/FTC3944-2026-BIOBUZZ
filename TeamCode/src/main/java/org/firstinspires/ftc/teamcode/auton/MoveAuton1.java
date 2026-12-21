@@ -30,12 +30,12 @@ public class MoveAuton1 extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        DcMotor leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        DcMotor leftFront  = hardwareMap.get(DcMotor.class, "leftFront");
         DcMotor rightFront = hardwareMap.get(DcMotor.class, "rightFront");
-        DcMotor leftRear = hardwareMap.get(DcMotor.class, "leftRear");
-        DcMotor rightRear = hardwareMap.get(DcMotor.class, "rightRear");
-        DcMotor intake1 = hardwareMap.get(DcMotor.class, "intake1");
-        DcMotor feeder = hardwareMap.get(DcMotor.class, "feeder1");
+        DcMotor leftRear   = hardwareMap.get(DcMotor.class, "leftRear");
+        DcMotor rightRear  = hardwareMap.get(DcMotor.class, "rightRear");
+        DcMotor intake1    = hardwareMap.get(DcMotor.class, "intake1");
+        DcMotor feeder     = hardwareMap.get(DcMotor.class, "feeder1");
         DcMotorEx shooter1 = hardwareMap.get(DcMotorEx.class, "shooter1");
 
         // Reverse right side and arm motors

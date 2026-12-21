@@ -8,6 +8,7 @@ public class Shooter {
 
     private final DcMotorEx shooter;
     private boolean isRunning;
+    private double targetRPM;
 
     public Shooter(DcMotorEx shooter1) {
         this.shooter = shooter1;
@@ -16,6 +17,7 @@ public class Shooter {
     public void shoot(double rpm) {
         shooter.setVelocity(rpm);
         isRunning = true;
+        targetRPM = rpm;
     }
 
     public void stopShooting() {
@@ -35,5 +37,10 @@ public class Shooter {
     @SuppressWarnings("unused")
     public boolean running() {
         return isRunning;
+    }
+
+    public boolean isAtSpeed()
+    {
+        return isRunning && Math.abs(shooter.getVelocity() - targetRPM) < 100;
     }
 }
